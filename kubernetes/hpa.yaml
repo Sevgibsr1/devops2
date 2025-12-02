@@ -1,0 +1,29 @@
+# Horizontal Pod Autoscaler (HPA)
+# Bu dosya otomatik scaling'i tanımlar
+# CPU kullanımına göre pod sayısını artırır/azaltır
+
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: devops-app-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: devops-app
+  minReplicas: 2      # Minimum 2 pod
+  maxReplicas: 10     # Maximum 10 pod
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70  # CPU %70'in üzerine çıkarsa scale up
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 80  # Memory %80'in üzerine çıkarsa scale up
+

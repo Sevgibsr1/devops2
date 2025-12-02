@@ -1,0 +1,72 @@
+# Kubernetes Deployment
+# Bu dosya uygulamanın Kubernetes'te nasıl çalışacağını tanımlar
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: devops-app
+  labels:
+    app: devops-app
+    version: v1
+spec:
+  # Kaç tane pod çalışacak? (replicas)
+  replicas: 3  # 3 kopya çalıştır (high availability için)
+  
+  selector:
+    matchLabels:
+      app: devops-app
+      
+  template:
+    metadata:
+      labels:
+        app: devops-app
+        version: v1
+    spec:
+      containers:
+      - name: devops-app
+        image: devops-app:latest  # Gerçek projede: your-registry/devops-app:tag
+        imagePullPolicy: IfNotPresent
+        
+        ports:
+        - containerPort: 5000
+          name: http
+          protocol: TCP
+          
+        env:
+        - name: ENVIRONMENT
+          value: "production"
+        - name: PORT
+          value: "5000"
+        - name: HOSTNAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+              
+        # Health checks
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+          
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+          
+        # Resource limits (önemli!)
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
+

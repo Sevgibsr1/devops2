@@ -1,0 +1,35 @@
+# Prometheus Configuration
+# Prometheus, uygulamanızı izlemek için metrics toplar
+
+global:
+  scrape_interval: 15s  # Her 15 saniyede bir metrics topla
+  evaluation_interval: 15s
+  external_labels:
+    cluster: 'devops-training'
+    environment: 'development'
+
+# Alerting rules (ileride kullanılabilir)
+# alerting:
+#   alertmanagers:
+#     - static_configs:
+#         - targets: []
+
+# Scrape configurations - hangi servislerden metrics toplanacağı
+scrape_configs:
+  # Prometheus kendi kendini izler
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Web uygulamamızı izle
+  - job_name: 'devops-app'
+    static_configs:
+      - targets: ['web:5000']
+    metrics_path: '/health'
+    scrape_interval: 10s
+
+  # Grafana'yı izle (opsiyonel)
+  - job_name: 'grafana'
+    static_configs:
+      - targets: ['grafana:3000']
+

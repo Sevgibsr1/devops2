@@ -1,0 +1,23 @@
+# Kubernetes Service
+# Bu dosya uygulamaya nasıl erişileceğini tanımlar
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: devops-app-service
+  labels:
+    app: devops-app
+spec:
+  type: LoadBalancer  # Cloud'ta external IP verir
+  # type: ClusterIP  # Sadece cluster içinden erişim
+  # type: NodePort   # Node'un port'undan erişim
+  
+  ports:
+  - port: 80
+    targetPort: 5000
+    protocol: TCP
+    name: http
+    
+  selector:
+    app: devops-app
+
